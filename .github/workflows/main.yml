@@ -22,20 +22,22 @@ jobs:
           path: CommonLibSSE-NG
           submodules: recursive
 
-      - name: Instalar dependencias do vcpkg.json
-        run: vcpkg install --triplet=x64-windows-static
+      - name: Atualizar vcpkg e instalar dependencias
+        run: |
+          git -C $env:VCPKG_INSTALLATION_ROOT pull
+          vcpkg install --triplet=x64-windows --x-install-root=vcpkg_installed
 
       - name: Configurar variáveis do Visual Studio (MSVC)
         uses: ilammy/msvc-dev-cmd@v1
 
       - name: Compilar CommonLibSSE-NG
         run: |
-          cmake -B build-clib -S CommonLibSSE-NG -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=OFF -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows-static
+          cmake -B build-clib -S CommonLibSSE-NG -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=OFF -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows
           cmake --build build-clib --config Release
 
       - name: Configurar CMake do Plugin
         run: |
-          cmake -B build -S . -DCMAKE_BUILD_TYPE=Release -DCommonLibSSE_DIR="$PWD/build-clib" -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows-static
+          cmake -B build -S . -DCMAKE_BUILD_TYPE=Release -DCommonLibSSE_DIR="$PWD/build-clib" -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows
 
       - name: Compilar DLL do Plugin
         run: cmake --build build --config Release
@@ -45,5 +47,3 @@ jobs:
         with:
           name: AimAssist-DLL
           path: build/Release/*.dll
-      - name: Instalar dependencias do vcpkg.json
-        run: vcpkg install --triplet=x64-windows --x-install-root=vcpkg_installed
