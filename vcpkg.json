@@ -1,8 +1,2 @@
-{
-    "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
-    "name": "hello-world",
-    "version-string": "0.0.1",
-    "dependencies": [
-        "commonlibsse-ng"
-    ]
-}
+- name: Instalar dependencias do vcpkg.json
+        run: vcpkg install --triplet=x64-windows --x-install-root=vcpkg_installed
