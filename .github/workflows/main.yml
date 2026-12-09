@@ -23,8 +23,7 @@ jobs:
           submodules: recursive
 
       - name: Instalar dependencias via vcpkg
-        run: |
-          vcpkg install spdlog:x64-windows-static
+        run: vcpkg install spdlog --triplet=x64-windows-static
 
       - name: Configurar variáveis do Visual Studio (MSVC)
         uses: ilammy/msvc-dev-cmd@v1
