@@ -22,14 +22,21 @@ jobs:
           path: CommonLibSSE-NG
           submodules: recursive
 
+      - name: Instalar dependencias via vcpkg
+        run: |
+          vcpkg install spdlog:x64-windows-static
+
       - name: Configurar variáveis do Visual Studio (MSVC)
         uses: ilammy/msvc-dev-cmd@v1
 
       - name: Compilar CommonLibSSE-NG
-        run: cmake -B build-clib -S CommonLibSSE-NG -DCMAKE_BUILD_TYPE=Release && cmake --build build-clib --config Release
+        run: |
+          cmake -B build-clib -S CommonLibSSE-NG -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=OFF -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows-static
+          cmake --build build-clib --config Release
 
       - name: Configurar CMake do Plugin
-        run: cmake -B build -S . -DCMAKE_BUILD_TYPE=Release -DCommonLibSSE_DIR="$PWD/build-clib"
+        run: |
+          cmake -B build -S . -DCMAKE_BUILD_TYPE=Release -DCommonLibSSE_DIR="$PWD/build-clib" -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows-static
 
       - name: Compilar DLL do Plugin
         run: cmake --build build --config Release
