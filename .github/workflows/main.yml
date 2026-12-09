@@ -15,13 +15,23 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Baixar CommonLibSSE-NG
+        uses: actions/checkout@v4
+        with:
+          repository: CharmedBaryon/CommonLibSSE-NG
+          path: CommonLibSSE-NG
+          submodules: recursive
+
       - name: Configurar variáveis do Visual Studio (MSVC)
         uses: ilammy/msvc-dev-cmd@v1
 
-      - name: Configurar CMake
-        run: cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+      - name: Compilar CommonLibSSE-NG
+        run: cmake -B build-clib -S CommonLibSSE-NG -DCMAKE_BUILD_TYPE=Release && cmake --build build-clib --config Release
 
-      - name: Compilar DLL
+      - name: Configurar CMake do Plugin
+        run: cmake -B build -S . -DCMAKE_BUILD_TYPE=Release -DCommonLibSSE_DIR="$PWD/build-clib"
+
+      - name: Compilar DLL do Plugin
         run: cmake --build build --config Release
 
       - name: Empacotar DLL para download
