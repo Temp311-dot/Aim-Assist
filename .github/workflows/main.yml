@@ -15,27 +15,24 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Baixar CommonLibSSE-NG
-        uses: actions/checkout@v4
-        with:
-          repository: CharmedBaryon/CommonLibSSE-NG
-          path: CommonLibSSE-NG
-          submodules: recursive
-
-      - name: Instalar dependencias do vcpkg.json
-        run: vcpkg install --triplet=x64-windows --x-install-root=vcpkg_installed
+      - name: Atualizar baseline do vcpkg-configuration.json
+        shell: pwsh
+        run: |
+          $latest = (git -C $env:VCPKG_INSTALLATION_ROOT rev-parse HEAD).Trim()
+          if (Test-Path "vcpkg-configuration.json") {
+            $cfg = Get-Content "vcpkg-configuration.json" -Raw | ConvertFrom-Json
+            if ($cfg.'default-registry') {
+              $cfg.'default-registry'.baseline = $latest
+              $cfg | ConvertTo-Json -Depth 10 | Set-Content "vcpkg-configuration.json" -Encoding UTF8
+              Write-Host "Baseline atualizado para: $latest"
+            }
+          }
 
       - name: Configurar variáveis do Visual Studio (MSVC)
         uses: ilammy/msvc-dev-cmd@v1
 
-      - name: Compilar CommonLibSSE-NG
-        run: |
-          cmake -B build-clib -S CommonLibSSE-NG -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=OFF -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows
-          cmake --build build-clib --config Release
-
-      - name: Configurar CMake do Plugin
-        run: |
-          cmake -B build -S . -DCMAKE_BUILD_TYPE=Release -DCommonLibSSE_DIR="$PWD/build-clib" -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows
+      - name: Configurar CMake e instalar dependências
+        run: cmake -B build -S . -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake"
 
       - name: Compilar DLL do Plugin
         run: cmake --build build --config Release
