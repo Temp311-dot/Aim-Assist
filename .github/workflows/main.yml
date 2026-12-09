@@ -22,10 +22,8 @@ jobs:
           path: CommonLibSSE-NG
           submodules: recursive
 
-      - name: Atualizar vcpkg e instalar dependencias
-        run: |
-          git -C $env:VCPKG_INSTALLATION_ROOT pull
-          vcpkg install --triplet=x64-windows --x-install-root=vcpkg_installed
+      - name: Instalar dependencias do vcpkg.json
+        run: vcpkg install --triplet=x64-windows --x-install-root=vcpkg_installed
 
       - name: Configurar variáveis do Visual Studio (MSVC)
         uses: ilammy/msvc-dev-cmd@v1
